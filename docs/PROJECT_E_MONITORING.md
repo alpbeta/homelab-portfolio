@@ -25,6 +25,14 @@ Nachweis über Prometheus Targets (UP), Grafana Dashboards und cAdvisor-Übersic
 - Grafana Dashboard zeigt Host-/Systemmetriken
 - cAdvisor Übersicht unter `/containers/` erreichbar
 
+## Hinweis: Docker und UFW
+Mit `ports:` veröffentlichte Docker-Ports umgehen die UFW-Regeln (eigene iptables-Kette `DOCKER`). Grafana, Prometheus und cAdvisor sind daher im LAN erreichbar, unabhängig von UFW – nicht aber aus dem Internet, da nur NGINX :80 über den Tunnel veröffentlicht ist. Strengere Variante: an `127.0.0.1` binden (`"127.0.0.1:9090:9090"`).
+
+## Nächste Schritte
+- Alerting mit Alertmanager (Ausfall, volle Festplatte, hohe Last) – Lehre aus Projekt F, wo die Backup-SSD monatelang unbemerkt voll war
+- Füllstand von `/mnt/Backupp` als Alarm-Regel (z. B. > 85 %)
+- Prometheus und cAdvisor an 127.0.0.1 binden, Grafana nur über den Reverse Proxy bereitstellen
+
 ## Screenshots (Live-Portfolio)
 Die Nachweis-Screenshots sind im Live-Portfolio dokumentiert:
 - https://mesutslab.dev/docs/monitoring/
