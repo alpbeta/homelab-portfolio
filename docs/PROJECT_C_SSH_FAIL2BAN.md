@@ -52,7 +52,7 @@ Im Beobachtungszeitraum enthielt das Log nur Cron-Sitzungen und eigene LAN-Anmel
 ### 5.5 Funktionstest (kontrollierte Fehlanmeldung)
 Von einem zweiten Gerät im LAN (nicht vom einzigen Admin-Rechner, um sich nicht auszusperren):
 ```bash
-for i in 1 2 3 4; do ssh -o BatchMode=yes testuser@192.168.178.40; done   # Test-Client
+for i in 1 2 3 4; do ssh -o BatchMode=yes testuser@<VM-IP>; done            # Test-Client
 sudo fail2ban-client status sshd                                           # Server: IP in "Banned IP list"
 sudo fail2ban-client set sshd unbanip <IP-des-Test-Clients>                # Sperre aufheben
 ```

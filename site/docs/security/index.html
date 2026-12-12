@@ -107,7 +107,7 @@ sudo fail2ban-client status sshd</code></pre>
       <h3>5.5 Funktionstest (kontrollierte Fehlanmeldung)</h3>
       <p>Um die Sperrfunktion nachzuweisen, werden von einem zweiten Gerät im LAN bewusst Anmeldungen mit einem nicht existierenden Benutzer ausgelöst. Wichtig: nicht vom eigenen Admin-Rechner testen bzw. vorher einen Zugang über die Proxmox-Konsole bereithalten, um sich nicht selbst auszusperren.</p>
       <pre><code># auf dem Test-Client (4 Versuche)
-for i in 1 2 3 4; do ssh -o BatchMode=yes testuser@192.168.178.40; done
+for i in 1 2 3 4; do ssh -o BatchMode=yes testuser@&lt;VM-IP&gt;; done
 
 # auf dem Server
 sudo fail2ban-client status sshd      # Banned IP list enthält den Test-Client
