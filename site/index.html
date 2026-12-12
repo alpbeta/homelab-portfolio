@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mesut Lab – Homelab-Portfolio von Mesut Sirtikara</title>
+    <meta name="description" content="Homelab-Portfolio von Mesut Sirtikara, Fachinformatiker für Systemintegration (Umschulung): dokumentierte Projekte zu Proxmox, Docker, NGINX, Fail2ban, Monitoring, Cloudflare Tunnel und Backup/Restore.">
+    <link rel="canonical" href="https://mesutslab.dev/">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="assets/css/style.css">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Mesut Lab – Homelab Portfolio">
+  <meta property="og:description" content="Systemintegration, Proxmox, Docker, Reverse Proxy, Monitoring, Cloudflare Tunnel, Backup – dokumentierte Homelab-Projekte.">
+  <meta property="og:url" content="https://mesutslab.dev/">
+  <meta property="og:image" content="https://mesutslab.dev/assets/img/og/mesutlab-og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Mesut Lab – Homelab Portfolio">
+  <meta name="twitter:description" content="Systemintegration, Proxmox, Docker, Reverse Proxy, Monitoring, Cloudflare Tunnel, Backup – dokumentierte Homelab-Projekte.">
+  <meta name="twitter:image" content="https://mesutslab.dev/assets/img/og/mesutlab-og.png">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Mesut Lab</h1>
+            <p class="subtitle">IT-Systemintegration | Homelab | Cloudflare Tunnel</p>
+            <p class="subtitle" style="max-width:780px;">Willkommen in meinem Homelab-Portfolio. Hier dokumentiere ich praxisnahe Projekte aus der Systemintegration – von Proxmox &amp; Netzwerkstabilität über Containerisierung bis Monitoring, Security und Backup. Jede Karte führt zur vollständigen Projektdokumentation inkl. Nachweisen.</p>
+        </header>
+
+        <section id="about">
+            <h2>Über mich</h2>
+            <div class="project-card profile">
+                <p><strong>Mesut Sirtikara</strong> – Fachinformatiker für Systemintegration (Umschulung, Abschluss voraussichtlich Februar 2027).</p>
+                <p>Ich suche eine <strong>Festanstellung als Fachinformatiker für Systemintegration</strong> bzw. im IT-Betrieb/Systemadministration – verfügbar ab Februar 2027, Raum Wiesbaden oder remote.</p>
+                <p>Mein Homelab betreibe ich wie eine kleine Produktivumgebung: Diese Website läuft selbst darauf – mit Reverse Proxy, Monitoring, täglichem Backup und getestetem Restore. Mir ist wichtig, Probleme strukturiert zu analysieren und Lösungen nachvollziehbar zu dokumentieren.</p>
+                <div class="skills">
+                    <span class="tech-tag">Proxmox VE</span>
+                    <span class="tech-tag">Ubuntu Server</span>
+                    <span class="tech-tag">Docker / Compose</span>
+                    <span class="tech-tag">NGINX</span>
+                    <span class="tech-tag">Cloudflare Tunnel &amp; DNS</span>
+                    <span class="tech-tag">SSH-Hardening</span>
+                    <span class="tech-tag">UFW</span>
+                    <span class="tech-tag">Fail2ban</span>
+                    <span class="tech-tag">Prometheus &amp; Grafana</span>
+                    <span class="tech-tag">Backup &amp; Restore</span>
+                    <span class="tech-tag">Netzwerk-Troubleshooting</span>
+                </div>
+                <div class="cta">
+                    <a class="btn" href="mailto:sirtikaramesut@gmail.com">E-Mail schreiben</a>
+                    <a class="btn" href="https://www.linkedin.com/in/mesut-sirtikara-5ab4b0333/" target="_blank" rel="noopener">LinkedIn</a>
+                    <a class="btn" href="https://github.com/alpbeta/homelab-portfolio" target="_blank" rel="noopener">GitHub</a>
+                </div>
+            </div>
+        </section>
+
+        <section id="architektur">
+            <h2>Homelab-Architektur</h2>
+            <div class="project-card">
+                <div class="arch-scroll"><svg class="arch" viewBox="0 0 860 440" role="img" aria-labelledby="arch-title arch-desc">
+                    <title id="arch-title">Aufbau des Homelabs</title>
+                    <desc id="arch-desc">Heimnetz 192.168.0.0/24 hinter einem 5G-Router. Besucher erreichen mesutslab.dev über Cloudflare. cloudflared auf der Ubuntu-VM baut einen ausgehenden Tunnel auf, ohne Port-Forwarding. In der VM verteilt NGINX die Anfragen. Daneben laufen Prometheus, Grafana, node-exporter und cAdvisor. Die VM läuft auf einem Proxmox-Host (MacBook Pro 2017) und wird täglich auf eine externe Samsung-T7-SSD gesichert. Administriert wird per SSH vom Mac mini M4 im LAN.</desc>
+                    <defs>
+                        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#67b0ff"/></marker>
+                    </defs>
+                    <!-- Internet -->
+                    <rect x="20" y="30" width="150" height="56" rx="10" class="n"/>
+                    <text x="95" y="54" class="t">Besucher</text>
+                    <text x="95" y="72" class="s">Internet</text>
+                    <rect x="240" y="30" width="190" height="56" rx="10" class="n"/>
+                    <text x="335" y="54" class="t">Cloudflare</text>
+                    <text x="335" y="72" class="s">DNS · CDN · Tunnel-Edge</text>
+                    <line x1="170" y1="58" x2="236" y2="58" class="l" marker-end="url(#ah)"/>
+                    <text x="205" y="50" class="s">HTTPS</text>
+
+                    <!-- LAN -->
+                    <rect x="20" y="120" width="820" height="300" rx="14" class="zone"/>
+                    <text x="824" y="144" class="z" text-anchor="end">Heimnetz 192.168.0.0/24 · 5G-Router · kein Port-Forwarding</text>
+
+                    <!-- Proxmox -->
+                    <rect x="40" y="160" width="560" height="244" rx="12" class="zone2"/>
+                    <text x="584" y="182" class="z" text-anchor="end">Proxmox VE Host · MacBook Pro 2017</text>
+
+                    <!-- VM -->
+                    <rect x="60" y="194" width="520" height="196" rx="10" class="vm"/>
+                    <text x="564" y="214" class="z" text-anchor="end">VM 100 · ubuntu-server-01 · Docker · UFW · Fail2ban</text>
+
+                    <rect x="80" y="230" width="140" height="50" rx="8" class="n"/>
+                    <text x="150" y="252" class="t">cloudflared</text>
+                    <text x="150" y="269" class="s">systemd</text>
+
+                    <rect x="260" y="230" width="140" height="50" rx="8" class="n"/>
+                    <text x="330" y="252" class="t">NGINX :80</text>
+                    <text x="330" y="269" class="s">Reverse Proxy</text>
+
+                    <rect x="430" y="222" width="130" height="66" rx="8" class="n"/>
+                    <text x="495" y="244" class="t">Website</text>
+                    <text x="495" y="261" class="s">/whoami/</text>
+                    <text x="495" y="276" class="s">/echo/</text>
+
+                    <rect x="80" y="306" width="480" height="66" rx="8" class="n"/>
+                    <text x="320" y="330" class="t">Monitoring</text>
+                    <text x="320" y="350" class="s">Prometheus · Grafana · node-exporter · cAdvisor</text>
+
+                    <polyline points="150,228 150,108 300,108 300,90" class="l dash" marker-end="url(#ah)"/>
+                    <text x="160" y="132" class="s" style="text-anchor:start">ausgehender Tunnel</text>
+                    <line x1="220" y1="255" x2="256" y2="255" class="l" marker-end="url(#ah)"/>
+                    <line x1="400" y1="255" x2="426" y2="255" class="l" marker-end="url(#ah)"/>
+
+                    <!-- Backup + Admin -->
+                    <rect x="630" y="200" width="190" height="66" rx="10" class="n"/>
+                    <text x="725" y="224" class="t">Samsung T7 SSD</text>
+                    <text x="725" y="242" class="s">vzdump täglich 03:00</text>
+                    <text x="725" y="257" class="s">Retention 7 / 4 / 3</text>
+                    <line x1="600" y1="233" x2="626" y2="233" class="l" marker-end="url(#ah)"/>
+
+                    <rect x="630" y="310" width="190" height="66" rx="10" class="n"/>
+                    <text x="725" y="334" class="t">Mac mini M4</text>
+                    <text x="725" y="352" class="s">Admin · SSH (Key-only)</text>
+                    <text x="725" y="367" class="s">Proxmox-GUI :8006</text>
+                    <line x1="626" y1="343" x2="604" y2="343" class="l" marker-end="url(#ah)"/>
+                </svg></div>
+                <p class="caption">Vereinfachte Darstellung. Von außen ist nur der Weg über Cloudflare offen; SSH, Grafana, Prometheus und die Proxmox-Oberfläche sind nur im Heimnetz erreichbar.<br>Seit Dezember 2026 läuft das Heimnetz über einen 5G-Router (192.168.0.0/24). Der Cloudflare Tunnel braucht keine eingehenden Verbindungen und funktioniert deshalb auch nach dem Wechsel ohne Port-Forwarding weiter. Die Projektdokumentationen zeigen die IP-Adressen zum Zeitpunkt der Umsetzung (192.168.178.0/24).</p>
+            </div>
+        </section>
+
+        <section id="projects">
+    <h2>Projekte</h2>
+
+    <div class="project-card">
+        <div style="margin-bottom: 12px;">
+            <span class="status-tag">Projekt A</span>
+            <span class="tech-tag">Proxmox</span>
+            <span class="tech-tag">Linux</span>
+        </div>
+        <h3>Proxmox &amp; Netzwerkstabilität</h3>
+        <p>Fehleranalyse instabiler LAN-Verbindungen (inkompatibler Hub), Ubuntu-Server-VM mit SSH-Hardening, UFW und Snapshot.</p>
+        <a href="/docs/proxmox/">Dokumentation ansehen →</a>
+    </div>
+
+    <div class="project-card">
+        <div style="margin-bottom: 12px;">
+            <span class="status-tag">Projekt B</span>
+            <span class="tech-tag">Docker</span>
+            <span class="tech-tag">Nginx</span>
+        </div>
+        <h3>NGINX Reverse Proxy mit Docker Compose</h3>
+        <p>Mehrere interne Services über einen zentralen Reverse Proxy (path-based Routing).</p>
+        <a href="/docs/docker/">Dokumentation ansehen →</a>
+    </div>
+
+    <div class="project-card">
+        <div style="margin-bottom: 12px;">
+            <span class="status-tag">Projekt C</span>
+            <span class="tech-tag">Security</span>
+            <span class="tech-tag">SSH</span>
+            <span class="tech-tag">Fail2ban</span>
+        </div>
+        <h3>SSH Hardening &amp; Fail2ban</h3>
+        <p>Zusätzliche Schutzschicht gegen Brute-Force-Angriffe durch Log-Analyse und automatische IP-Bans.</p>
+        <a href="/docs/security/">Dokumentation ansehen →</a>
+    </div>
+
+    <div class="project-card">
+        <div style="margin-bottom: 12px;">
+            <span class="status-tag">Projekt D</span>
+            <span class="tech-tag">Cloudflare</span>
+            <span class="tech-tag">Tunnel</span>
+            <span class="tech-tag">DNS</span>
+        </div>
+        <h3>Veröffentlichung via Cloudflare Tunnel</h3>
+        <p>Sichere Veröffentlichung ohne Port-Forwarding (Origin → NGINX :80), inkl. Analyse eines 502-Fehlers.</p>
+        <a href="/docs/tunnel/">Dokumentation ansehen →</a>
+    </div>
+
+    <div class="project-card">
+        <div style="margin-bottom: 12px;">
+            <span class="status-tag">Projekt E</span>
+            <span class="tech-tag">Prometheus</span>
+            <span class="tech-tag">Grafana</span>
+        </div>
+        <h3>Infrastruktur-Monitoring</h3>
+        <p>Host- und Container-Metriken mit Prometheus, node-exporter, cAdvisor und Grafana.</p>
+        <a href="/docs/monitoring/">Dokumentation ansehen →</a>
+    </div>
+
+    <div class="project-card">
+        <div style="margin-bottom: 12px;">
+            <span class="status-tag">Projekt F</span>
+            <span class="tech-tag">Backup</span>
+            <span class="tech-tag">Proxmox</span>
+            <span class="tech-tag">SSD</span>
+        </div>
+        <h3>Datensicherung &amp; Wiederherstellung</h3>
+        <p>Tägliche Proxmox-Backups auf externe SSD mit Aufbewahrungsregel, Störungsanalyse (volle Platte) und isoliertem Restore-Test.</p>
+        <a href="/docs/backup/">Dokumentation ansehen →</a>
+    </div>
+
+</section>
+<footer style="margin-top:50px; padding-top:22px; border-top:1px solid var(--border-color); color:var(--text-dim); font-size:0.95rem;">
+  <div style="display:flex; flex-wrap:wrap; gap:14px; justify-content:space-between; align-items:center;">
+    <div>
+      <strong style="color:var(--text-main);">© 2026 Mesut Sirtikara</strong><br>
+      <span>Homelab-Portfolio (Systemintegration &amp; Infrastruktur).</span>
+    </div>
+
+    <div style="display:flex; gap:14px; flex-wrap:wrap;">
+      <a href="https://www.linkedin.com/in/mesut-sirtikara-5ab4b0333/" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://github.com/alpbeta/homelab-portfolio" target="_blank" rel="noopener">GitHub</a>
+      <a href="/impressum/">Impressum</a>
+      <a href="/datenschutz/">Datenschutz</a>
+    </div>
+  </div>
+
+  <div style="margin-top:14px; line-height:1.5;">
+    <span style="display:block;">Kontakt: <a href="mailto:sirtikaramesut@gmail.com">sirtikaramesut@gmail.com</a></span>
+    <span style="display:block;">Hinweis: Keine Gewährleistung. Nur zu Dokumentations- und Portfoliozwecken.</span>
+  </div>
+</footer>
+    </div>
+</body>
+</html>

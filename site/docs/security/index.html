@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dokumentation – SSH Hardening & Fail2ban</title>
+  <meta name="description" content="SSH-Hardening und Fail2ban auf Ubuntu Server: Konfiguration, Log-Analyse, Bedrohungsmodell und Funktionstest.">
+  <link rel="canonical" href="https://mesutslab.dev/docs/security/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <style>
+    .doc{background:#1e2229;padding:42px;border-radius:12px;line-height:1.65;color:#d1d5db;border:1px solid #30363d}
+    .doc h1,.doc h2,.doc h3{color:var(--accent-blue)!important}
+    .meta{display:flex;flex-wrap:wrap;gap:10px 18px;margin:10px 0 18px;color:#c9d1d9;font-size:.95em}
+    .meta span{background:#161b22;border:1px solid #30363d;border-radius:999px;padding:6px 10px}
+    .callout{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:14px 16px;margin:14px 0 18px}
+    ul{margin:10px 0 0 18px}
+    li{margin:6px 0}
+    pre{background:#0b0f14;border:1px solid #30363d;border-radius:10px;padding:14px 16px;overflow-x:auto;margin:12px 0}
+    code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.95em}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+    @media (max-width: 820px){.grid-2{grid-template-columns:1fr}}
+    .imgwrap{background:#0b0f14;border:1px solid #30363d;border-radius:10px;padding:10px}
+    .imgwrap img{width:100%;border-radius:8px}
+    .caption{font-size:.85em;color:#8b949e;margin-top:8px}
+    .links{margin-top:22px;text-align:center}
+    .links a{display:inline-block;margin:6px 10px}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a href="/" class="backlink">← Zurück zum Lab-Dashboard</a>
+    <div class="doc">
+      <h1>Projekt C: Security Hardening – SSH Absicherung mit Fail2ban</h1>
+
+      <div class="meta">
+        <span><strong>System:</strong> Ubuntu Server (VM auf Proxmox)</span>
+        <span><strong>SSH:</strong> Key-only, Root-Login off</span>
+        <span><strong>Firewall:</strong> UFW aktiv</span>
+        <span><strong>Schutz:</strong> Fail2ban</span>
+      </div>
+
+      <div class="callout">
+        <strong>Ziel:</strong> Zusätzliche Schutzschicht gegen SSH-Brute-Force durch Log-Analyse und automatische IP-Sperren via Fail2ban (Defense in Depth).
+      </div>
+
+      <h2>1. Projektziel</h2>
+      <p>Ziel dieses Projekts war die weitere Härtung eines Ubuntu Servers gegen unbefugte Zugriffsversuche, insbesondere SSH-Brute-Force-Angriffe. Fail2ban erkennt fehlgeschlagene Anmeldeversuche anhand der Logs und sperrt die Quell-IP automatisch per Firewall-Regel.</p>
+
+      <h2>2. Begriffserklärung: Hardening</h2>
+      <p>Hardening bezeichnet Maßnahmen zur Erhöhung der Sicherheit eines Systems, ohne dessen Funktionalität einzuschränken. Dabei werden unnötige Angriffsflächen reduziert und automatisierte Schutzmechanismen eingesetzt.</p>
+
+      <h2>3. Ausgangssituation &amp; Bedrohungsmodell</h2>
+      <ul>
+        <li>Ubuntu Server läuft als VM auf Proxmox VE</li>
+        <li>SSH-Zugriff ist für die Administration erforderlich</li>
+        <li>SSH ist bereits gehärtet (Key-only, Root-Login deaktiviert, siehe <a href="/docs/proxmox/">Projekt A</a>)</li>
+        <li>UFW aktiv (Default: incoming deny)</li>
+        <li><strong>SSH ist nicht aus dem Internet erreichbar:</strong> Es gibt kein Port-Forwarding; öffentlich ist nur die Website über den <a href="/docs/tunnel/">Cloudflare Tunnel</a>.</li>
+        <li><strong>Restrisiko:</strong> Angriffe aus dem Heimnetz (z. B. ein kompromittiertes Gerät) oder eine spätere Freigabe von SSH nach außen. Fail2ban ist dafür die zweite Verteidigungslinie – nicht der einzige Schutz.</li>
+      </ul>
+
+      <h2>4. Projektumgebung</h2>
+      <ul>
+        <li><strong>Hypervisor:</strong> Proxmox VE</li>
+        <li><strong>VM:</strong> Ubuntu Server (VM-ID 100)</li>
+        <li><strong>Zugriff:</strong> SSH (nur LAN)</li>
+        <li><strong>Firewall:</strong> UFW</li>
+        <li><strong>Sicherheitsdienst:</strong> Fail2ban</li>
+      </ul>
+
+      <h2>5. Durchführung</h2>
+      <h3>5.1 Installation</h3>
+      <pre><code>sudo apt update
+sudo apt install -y fail2ban
+sudo systemctl enable --now fail2ban
+systemctl status fail2ban --no-pager</code></pre>
+
+      <h3>5.2 SSH-Jail Konfiguration</h3>
+      <p>Eigene Einstellungen liegen in <code>jail.local</code>, damit sie bei Paket-Updates nicht überschrieben werden:</p>
+      <pre><code># /etc/fail2ban/jail.local
+[sshd]
+enabled  = true
+port     = ssh
+logpath  = /var/log/auth.log
+backend  = systemd
+
+maxretry = 3
+findtime = 10m
+bantime  = 1h</code></pre>
+      <ul>
+        <li><strong>maxretry / findtime:</strong> 3 Fehlversuche innerhalb von 10 Minuten führen zur Sperre.</li>
+        <li><strong>bantime:</strong> Die IP bleibt 1 Stunde gesperrt.</li>
+        <li><strong>backend = systemd:</strong> Fail2ban liest die Ereignisse direkt aus dem systemd-Journal (<code>_SYSTEMD_UNIT=sshd.service</code>). Die Angabe <code>logpath</code> wird in diesem Modus ignoriert und kann entfallen.</li>
+      </ul>
+
+      <h3>5.3 Log-Analyse</h3>
+      <pre><code>sudo tail -n 80 /var/log/auth.log
+sudo journalctl -u ssh --since today | grep -Ei "invalid user|failed|preauth"</code></pre>
+      <p>Im Beobachtungszeitraum enthielt das Log nur Cron-Sitzungen und eigene Anmeldungen aus dem LAN – <strong>keine Angriffsversuche</strong>. Das ist das erwartete Ergebnis, weil SSH nicht aus dem Internet erreichbar ist, und bestätigt das Bedrohungsmodell aus Abschnitt 3.</p>
+
+      <h3>5.4 Status der Jail</h3>
+      <pre><code>sudo fail2ban-client status
+sudo fail2ban-client status sshd</code></pre>
+      <p>Die Jail <code>sshd</code> ist aktiv und überwacht das Journal. Zum Zeitpunkt der Aufnahme: 0 Fehlversuche, 0 Sperren – passend zur Log-Analyse.</p>
+
+      <h3>5.5 Funktionstest (kontrollierte Fehlanmeldung)</h3>
+      <p>Um die Sperrfunktion nachzuweisen, werden von einem zweiten Gerät im LAN bewusst Anmeldungen mit einem nicht existierenden Benutzer ausgelöst. Wichtig: nicht vom eigenen Admin-Rechner testen bzw. vorher einen Zugang über die Proxmox-Konsole bereithalten, um sich nicht selbst auszusperren.</p>
+      <pre><code># auf dem Test-Client (4 Versuche)
+for i in 1 2 3 4; do ssh -o BatchMode=yes testuser@&lt;VM-IP&gt;; done
+
+# auf dem Server
+sudo fail2ban-client status sshd      # Banned IP list enthält den Test-Client
+sudo journalctl -u fail2ban | grep Ban
+
+# Sperre wieder aufheben
+sudo fail2ban-client set sshd unbanip &lt;IP-des-Test-Clients&gt;</code></pre>
+
+      <h2>Screenshots (Nachweis)</h2>
+      <div class="grid-2">
+        <div class="imgwrap">
+          <img src="/assets/img/projects/security/fail2ban-service.png?v=3" alt="Fail2ban Service Status" loading="lazy" />
+          <div class="caption">Fail2ban läuft als Systemdienst (active/running).</div>
+        </div>
+        <div class="imgwrap">
+          <img src="/assets/img/projects/security/jail-local.png?v=3" alt="jail.local Konfiguration" loading="lazy" />
+          <div class="caption">SSH-Jail-Konfiguration in /etc/fail2ban/jail.local.</div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="imgwrap">
+          <img src="/assets/img/projects/security/auth-log.png?v=3" alt="auth.log Auszug" loading="lazy" />
+          <div class="caption">auth.log-Auszug: nur Cron-Sitzungen und eigene LAN-Anmeldungen, keine Angriffsversuche (SSH nicht öffentlich erreichbar).</div>
+        </div>
+        <div class="imgwrap">
+          <img src="/assets/img/projects/security/fail2ban-sshd-status.png?v=3" alt="Fail2ban sshd Status" loading="lazy" />
+          <div class="caption">fail2ban-client status sshd: Jail aktiv, liest das systemd-Journal; noch keine Fehlversuche oder Sperren.</div>
+        </div>
+      </div>
+
+      <h2>6. Ergebnis</h2>
+      <ul>
+        <li>Fail2ban ist installiert, startet automatisch und überwacht SSH über das Journal.</li>
+        <li>Die Sperrregel (3 Versuche / 10 min → 1 h Sperre) ist konfiguriert.</li>
+        <li>Zusammen mit Key-only-Login, deaktiviertem Root-Login, UFW und fehlender Internet-Freigabe ergibt sich ein mehrschichtiger Schutz.</li>
+      </ul>
+
+      <h2>7. Nächster Schritt</h2>
+      <ul>
+        <li>Funktionstest aus 5.5 durchführen und Sperre per Screenshot belegen.</li>
+        <li><code>ignoreip</code> für das Admin-Gerät prüfen, damit eine Sperre nie den einzigen Admin-Zugang trifft.</li>
+      </ul>
+
+      <div class="links">
+        <a href="https://github.com/alpbeta/homelab-portfolio/blob/main/docs/PROJECT_C_SSH_FAIL2BAN.md">Dokumentation auf GitHub ansehen</a>
+        <a href="https://github.com/alpbeta/homelab-portfolio">Repository auf GitHub öffnen</a>
+      </div>
+    </div>
+  <div style="margin-top:28px;">
+  <a href="/" class="backlink">← Zurück zum Lab-Dashboard</a>
+</div>
+
+</div>
+</body>
+</html>
